@@ -9,7 +9,7 @@ generated `-dbgsym` companion:
 
 | Package | Contents |
 | --- | --- |
-| `gpbackup` | `gpbackup`, `gprestore`, `gpbackup_helper` binaries in `/opt/greengagedb/gpbackup/bin` |
+| `gpbackup` | `gpbackup`, `gprestore`, `gpbackup_helper`, `ggcheckmigrate` binaries in `/opt/greengagedb/gpbackup/bin` |
 | `gpbackup-dbgsym` | Debug symbols, produced by `dh_strip` (`.ddeb`) |
 
 gpbackup does not link against Greengage, so unlike extensions such as
@@ -24,7 +24,7 @@ with the packaging toolchain; Go is installed by `ci/build_in_docker.sh`.
 | --- | --- | --- | --- | --- |
 | `DEB_PACKAGES` | `package.mk` | No | `Package/<package>_<version>` | Overrides the final output directory (used by CI) |
 | `GPBACKUP_VERSION` | `package.mk` | No | — | Explicit version override, takes priority over git and `.version` |
-| `GO_VERSION` | `ci/build_in_docker.sh` | No | `1.26.4` | Go toolchain downloaded from go.dev into `/usr/local/go` |
+| `GO_VERSION` | `ci/build_in_docker.sh` | No | `1.26.11` | Go toolchain downloaded from go.dev into `/usr/local/go` |
 
 `go` must be in `PATH` or in `/usr/local/go/bin` (`debuild` resets `PATH`,
 so `debian/rules` prepends that directory).
@@ -43,7 +43,7 @@ debian/rules: dh sequence
                     ↓
 override_dh_auto_build
    (go build -tags <bin> -o debian/build/<bin> for gpbackup,
-    gprestore and gpbackup_helper,
+    gprestore, gpbackup_helper and ggcheckmigrate,
     version = DEB_VERSION from debian/changelog)
                     ↓
 override_dh_auto_install
@@ -87,9 +87,10 @@ The package version is resolved from `GPBACKUP_VERSION`, then
 
 Git development versions in the form `<version>-<commits>-<hash>` are
 converted to `<version>+dev.<commits>.<hash>` for Debian packaging.
-The same version is embedded into all three binaries (`gpbackup --version`,
-`gprestore --version`, `gpbackup_helper --version`); gpbackup requires
-`gpbackup_helper` on the segments to report exactly the same version.
+The same version is embedded into all four binaries (`gpbackup --version`,
+`gprestore --version`, `gpbackup_helper --version`, `ggcheckmigrate --version`);
+gpbackup requires `gpbackup_helper` on the segments to report exactly the same
+version.
 
 ## Key Files
 

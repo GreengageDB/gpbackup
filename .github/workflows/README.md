@@ -25,7 +25,8 @@ Builds `gpbackup` and packages it as a `.deb`/`.ddeb`.
 3. **Test install** — installs the package into a clean `<os>:<version>`
    image with the Greengage repository enabled via the shared
    [`tests/install/deb`](https://github.com/greengagedb/greengage-ci) action
-   and runs `--version` for gpbackup, gprestore and gpbackup_helper.
+   and runs `--version` for gpbackup, gprestore, gpbackup_helper and
+   ggcheckmigrate.
 
 ### Artifacts
 
