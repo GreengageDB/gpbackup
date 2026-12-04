@@ -52,7 +52,7 @@ jobs:
           path: ${{ env.DEB_PACKAGES }}
 
       - name: Test install deb-packages in Docker
-        uses: greengagedb/greengage-ci/.github/actions/tests/install/deb@v45
+        uses: greengagedb/greengage-ci/.github/actions/tests/install/deb@v65
         with:
           test_docker: ${{ matrix.target_os }}:${{ matrix.target_os_version }}
           artifact_name: ${{ env.DEB_PACKAGES }}
