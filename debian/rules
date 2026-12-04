@@ -9,7 +9,7 @@ include /usr/share/dpkg/pkg-info.mk
 # Canonical install path, also hardcoded in debian/install and debian/postinst
 GPBACKUP_HOME := /opt/greengagedb/gpbackup
 
-BINS      := gpbackup gprestore gpbackup_helper
+BINS      := gpbackup gprestore gpbackup_helper ggcheckmigrate
 BUILD_DIR := debian/build
 MODULE    := github.com/GreengageDB/gpbackup
 
@@ -43,12 +43,13 @@ override_dh_auto_build:
 		-ldflags "-X $(MODULE)/restore.version=$(DEB_VERSION)"
 	go build -tags gpbackup_helper -o $(BUILD_DIR)/gpbackup_helper \
 		-ldflags "-X $(MODULE)/helper.version=$(DEB_VERSION)"
+	go build -tags ggcheckmigrate -o $(BUILD_DIR)/ggcheckmigrate \
+		-ldflags "-X $(MODULE)/checkmigrate.version=$(DEB_VERSION)"
 
 override_dh_auto_install:
 	for bin in $(BINS); do \
 		install -D -m 755 $(BUILD_DIR)/$$bin debian/tmp$(GPBACKUP_HOME)/bin/$$bin || exit 1; \
 	done
-	install -D -m 755 $(BUILD_DIR)/ggcheckmigrate   $(CURDIR)/debian/tmp/$(GPBACKUP_HOME_REL)/bin/ggcheckmigrate
 
 override_dh_dwz:
 	@echo "Skipping debug symbols compression (not working properly with Golang)"

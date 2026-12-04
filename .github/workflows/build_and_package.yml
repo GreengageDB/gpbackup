@@ -27,6 +27,7 @@ jobs:
       # gpbackup does not depend on the Greengage version, ggdb6 is only a build environment
       GGDB_IMAGE:   ghcr.io/greengagedb/greengage/ggdb6_${{ matrix.target_os}}${{ matrix.target_os_version != '22.04' && matrix.target_os_version || '' }}:latest
       DEB_PACKAGES: deb-packages-gpbackup-${{ matrix.target_os }}${{ matrix.target_os_version }}
+      GPBACKUP_BIN: /opt/greengagedb/gpbackup/bin
 
     steps:
       - uses: actions/checkout@v6
@@ -58,6 +59,7 @@ jobs:
           add_greengage_repo: true
           verify_commands: |
             dpkg -s gpbackup > /dev/null && \
-            /opt/greengagedb/gpbackup/bin/gpbackup --version && \
-            /opt/greengagedb/gpbackup/bin/gprestore --version && \
-            /opt/greengagedb/gpbackup/bin/gpbackup_helper --version
+            ${{ env.GPBACKUP_BIN }}/gpbackup --version && \
+            ${{ env.GPBACKUP_BIN }}/gprestore --version && \
+            ${{ env.GPBACKUP_BIN }}/gpbackup_helper --version && \
+            ${{ env.GPBACKUP_BIN }}/ggcheckmigrate --version
