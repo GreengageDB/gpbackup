@@ -28,3 +28,7 @@ gpbackup
 gprestore
 gpbackup_helper
 ggcheckmigrate
+
+# Local excludes in root directory
+/Package/
+/.debuilder.lock
