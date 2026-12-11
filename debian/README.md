@@ -44,7 +44,7 @@ debian/rules: dh sequence
 override_dh_auto_build
    (go build -tags <bin> -o debian/build/<bin> for gpbackup,
     gprestore, gpbackup_helper and ggcheckmigrate,
-    version = DEB_VERSION from debian/changelog)
+    version = BINARY_VERSION, derived from DEB_VERSION_UPSTREAM as SemVer)
                     ↓
 override_dh_auto_install
    (install into debian/tmp/opt/greengagedb/gpbackup/bin)
@@ -87,10 +87,13 @@ The package version is resolved from `GPBACKUP_VERSION`, then
 
 Git development versions in the form `<version>-<commits>-<hash>` are
 converted to `<version>+dev.<commits>.<hash>` for Debian packaging.
-The same version is embedded into all four binaries (`gpbackup --version`,
-`gprestore --version`, `gpbackup_helper --version`, `ggcheckmigrate --version`);
-gpbackup requires `gpbackup_helper` on the segments to report exactly the same
-version.
+The version embedded into all four binaries (`gpbackup --version`,
+`gprestore --version`, `gpbackup_helper --version`, `ggcheckmigrate --version`)
+must be valid SemVer (parsed by `semver.Make` in `gprestore`), so
+`debian/rules` derives `BINARY_VERSION` from `DEB_VERSION_UPSTREAM` (stripping
+any Debian epoch/revision) and converts Debian `~` pre-release separators to
+`-` (can be overridden via `BINARY_VERSION`). `gpbackup` requires
+`gpbackup_helper` on the segments to report exactly the same version.
 
 ## Key Files
 
