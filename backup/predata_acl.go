@@ -134,11 +134,9 @@ func printExtensionFunctionACLs(metadataFile *utils.FileWithByteCount, objToc *t
 	sort.SliceStable(objects, func(i, j int) bool {
 		return objects[i].FQN() < objects[j].FQN()
 	})
-	statements := make([]string, 0)
 	for _, obj := range objects {
 		if privileges := obj.GetPrivilegesStatements(obj.FQN(), toc.OBJ_FUNCTION); privileges != "" {
-			statements = append(statements, strings.TrimSpace(privileges))
-			PrintStatements(metadataFile, objToc, obj, statements, []uint32{0, 0})
+			PrintStatements(metadataFile, objToc, obj, []string{strings.TrimSpace(privileges)}, []uint32{0, 0})
 		}
 	}
 }

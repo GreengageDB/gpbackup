@@ -145,6 +145,35 @@ var _ = Describe("backup/dependencies tests", func() {
 				backup.UniqueID{ClassID: backup.PG_TYPE_OID, Oid: 7}:        backup.ObjectMetadata{Comment: "range type"},
 			}
 		})
+		It("writes each extension function's privileges once under its own TOC entry", func() {
+			functions := map[uint32]backup.FunctionInfo{
+				1: {Schema: "ext", Name: "f", QualifiedName: "ext.f", IdentArgs: sql.NullString{String: "text", Valid: true}},
+				2: {Schema: "ext", Name: "f", QualifiedName: "ext.f", IdentArgs: sql.NullString{String: "integer", Valid: true}},
+				3: {Schema: "ext", Name: "g", QualifiedName: "ext.g"},
+			}
+			metadata := backup.MetadataMap{
+				{ClassID: backup.PG_PROC_OID, Oid: 1}: {Privileges: []backup.ACL{{Grantee: "reader", Execute: true}}},
+				{ClassID: backup.PG_PROC_OID, Oid: 2}: {Privileges: []backup.ACL{{Grantee: "writer", Execute: true}}},
+				{ClassID: backup.PG_PROC_OID, Oid: 3}: {},
+			}
+
+			backup.PrintDependentObjectStatements(backupfile, tocfile, nil, metadata, nil, functions)
+
+			expected := []struct{ signature, grantee string }{
+				{"f(integer)", "writer"},
+				{"f(text)", "reader"},
+			}
+			Expect(tocfile.PredataEntries).To(HaveLen(len(expected)))
+			for i, want := range expected {
+				entry := tocfile.PredataEntries[i]
+				Expect(entry.Name).To(Equal(want.signature))
+				Expect(entry.Schema).To(Equal("ext"))
+				block := string(buffer.Contents()[entry.StartByte:entry.EndByte])
+				Expect(block).To(Equal(fmt.Sprintf(
+					"\n\nREVOKE ALL ON FUNCTION ext.%s FROM PUBLIC;\nGRANT ALL ON FUNCTION ext.%s TO %s;\n",
+					want.signature, want.signature, want.grantee)))
+			}
+		})
 		It("prints create statements for dependent types, functions, protocols, and tables (domain has a constraint)", func() {
 			constraints := []backup.Constraint{
 				{Name: "check_constraint", Def: sql.NullString{String: "CHECK (VALUE > 2)", Valid: true}, OwningObject: "public.domain"},
